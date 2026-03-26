@@ -5,9 +5,26 @@ import langCard from "./api/top-langs.js";
 import wakatimeCard from "./api/wakatime.js";
 import gistCard from "./api/gist.js";
 import express from "express";
+import { fileURLToPath } from "url";
+import { dirname, join } from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const app = express();
 const router = express.Router();
+
+// Serve static files (for Analytics script)
+app.use(express.static("public"));
+app.use(
+  "/node_modules/@vercel/analytics",
+  express.static(join(__dirname, "node_modules/@vercel/analytics")),
+);
+
+// Serve landing page at root
+app.get("/", (req, res) => {
+  res.sendFile(join(__dirname, "public", "index.html"));
+});
 
 router.get("/", statsCard);
 router.get("/pin", repoCard);
